@@ -61,11 +61,11 @@ const FORBIDDEN_SOURCES = [
 ];
 
 describe("ISR page configuration", () => {
-  it("fails closed to static error rendering and revalidates every 300s", () => {
+  it("fails closed to static error rendering and revalidates every 86400s", () => {
     expect(HomePage.dynamic).toBe("error");
-    expect(HomePage.revalidate).toBe(300);
+    expect(HomePage.revalidate).toBe(86400);
     expect(DealPage.dynamic).toBe("error");
-    expect(DealPage.revalidate).toBe(300);
+    expect(DealPage.revalidate).toBe(86400);
   });
 
   it("builds no deal params and allows later slugs to be generated", async () => {

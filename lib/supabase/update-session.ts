@@ -22,6 +22,23 @@ function copyCookies(from: NextResponse, to: NextResponse): NextResponse {
 }
 
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
+  const pathname = request.nextUrl.pathname;
+  // Public deal routes only need the slug gate. Skip the auth round trip so
+  // cached deal pages never spend CPU refreshing a session they do not read.
+  if (pathname === "/deals" || pathname.startsWith("/deals/")) {
+    const slugGate = await publicDealSlugGate(request);
+    if (slugGate.kind === "redirect") {
+      return slugRedirectResponse(slugGate.location);
+    }
+    if (slugGate.kind === "gone") {
+      return goneSlugResponse();
+    }
+    if (slugGate.kind === "missing") {
+      return unpublishedDealResponse();
+    }
+    return NextResponse.next();
+  }
+
   const env = getPublicEnv();
   let supabaseResponse = NextResponse.next({ request });
 
@@ -50,7 +67,6 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
   const destination = resolveProtectedRouteRedirect(
     pathname,
     Boolean(user),

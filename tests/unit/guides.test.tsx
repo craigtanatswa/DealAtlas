@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 
 const liveCountMocks = vi.hoisted(() => ({
   countPublishedDealsForGuides: vi.fn(async () => 1234),
-  createSupabaseServerClient: vi.fn(async () => ({})),
+  createSupabaseAnonymousClient: vi.fn(() => ({})),
   getAppOrigin: vi.fn(() => "https://www.dealatlas.uk"),
 }));
 
@@ -15,8 +15,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/search/public", () => ({
   countPublishedDealsForGuides: liveCountMocks.countPublishedDealsForGuides,
 }));
-vi.mock("@/lib/supabase/server", () => ({
-  createSupabaseServerClient: liveCountMocks.createSupabaseServerClient,
+vi.mock("@/lib/supabase/anonymous", () => ({
+  createSupabaseAnonymousClient: liveCountMocks.createSupabaseAnonymousClient,
 }));
 vi.mock("@/lib/auth/urls", () => ({ getAppOrigin: liveCountMocks.getAppOrigin }));
 vi.mock("next/navigation", async (importOriginal) => ({

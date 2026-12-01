@@ -23,7 +23,7 @@ import { createSupabaseAnonymousClient } from "@/lib/supabase/anonymous";
 import { parseInputSafe, slugSchema } from "@/lib/validation";
 
 export const dynamic = "error";
-export const revalidate = 300;
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

@@ -18,7 +18,7 @@ import { resolveGuideWithLiveCount } from "@/lib/guides/live-count";
 import { guideJsonLd } from "@/lib/guides/json-ld";
 import { countPublishedDealsForGuides } from "@/lib/search/public";
 import { marketingPageMetadata, NOINDEX_ROBOTS } from "@/lib/seo/metadata";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAnonymousClient } from "@/lib/supabase/anonymous";
 
 // Only published guides are pre-rendered; any other slug, including drafts, is a 404.
 export const dynamicParams = false;
@@ -29,7 +29,7 @@ type PageProps = {
 
 async function resolveLiveCount(guide: Guide): Promise<Guide> {
   return resolveGuideWithLiveCount(guide, async () =>
-    countPublishedDealsForGuides(await createSupabaseServerClient()),
+    countPublishedDealsForGuides(createSupabaseAnonymousClient()),
   );
 }
 

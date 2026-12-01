@@ -23,7 +23,7 @@ import { marketingPageMetadata } from "@/lib/seo/metadata";
 import { PUBLIC_PAGE_COPY } from "@/lib/seo/pages";
 
 export const dynamic = "error";
-export const revalidate = 300;
+export const revalidate = 86400;
 
 const origin = getAppOrigin();
 

@@ -76,7 +76,7 @@ describe("requestPublicPreviewRevalidation", () => {
     expect(result).toEqual({ ok: false, reason: "not_configured" });
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(consoleWarn).toHaveBeenCalledWith(
-      "[public-preview] revalidate not configured; cached pages expire within 300s",
+      "[public-preview] revalidate not configured; cached pages expire within 86400s",
       { slugs: ["valid-deal"] },
     );
   });
@@ -130,7 +130,7 @@ describe("requestPublicPreviewRevalidation", () => {
     expect(result).toEqual({ ok: false, reason: "not_found" });
     expect(consoleError).not.toHaveBeenCalled();
     expect(consoleWarn).toHaveBeenCalledWith(
-      "[public-preview] revalidate endpoint returned 404 (REVALIDATE_SECRET not set on the app yet?); cached pages expire within 300s",
+      "[public-preview] revalidate endpoint returned 404 (REVALIDATE_SECRET not set on the app yet?); cached pages expire within 86400s",
       { slugs: ["valid-deal"] },
     );
     expect(JSON.stringify(consoleWarn.mock.calls)).not.toContain(SECRET);
