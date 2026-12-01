@@ -14,14 +14,6 @@ import {
 } from "@/lib/security/rate-limit";
 import { updateSession } from "@/lib/supabase/update-session";
 
-function isPrefetchRequest(request: NextRequest): boolean {
-  if (request.headers.get("next-router-prefetch") !== null) {
-    return true;
-  }
-  const purpose = `${request.headers.get("purpose") ?? ""} ${request.headers.get("sec-purpose") ?? ""}`;
-  return purpose.toLowerCase().includes("prefetch");
-}
-
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const pathname = request.nextUrl.pathname;
   if (
@@ -36,13 +28,6 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     )
   ) {
     return new NextResponse(null, { status: 404, statusText: "Not Found" });
-  }
-
-  // The deals index is public and has no slug gate, so a prefetch can skip the
-  // proxy entirely. Deal pages still run the gate so legacy slugs keep their
-  // redirect/410/404 behaviour even when reached through a prefetched link.
-  if (pathname === "/deals" && isPrefetchRequest(request)) {
-    return NextResponse.next();
   }
 
   const rule = request.method === "GET" ? publicPageRateLimitRule(pathname) : null;
@@ -69,7 +54,33 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     event.waitUntil(recordLandingCount(landingCount));
   }
 
-  return updateSession(request);
+  if (pathname.startsWith("/deals/")) {
+    return updateSession(request);
+  }
+  if (needsSession(pathname)) {
+    return updateSession(request);
+  }
+  return NextResponse.next();
+}
+
+export function needsSession(pathname: string): boolean {
+  return (
+    pathname === "/app" ||
+    pathname.startsWith("/app/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/checkout" ||
+    pathname.startsWith("/checkout/") ||
+    pathname === "/deals" ||
+    pathname.startsWith("/design-system") ||
+    pathname === "/pricing" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
+    pathname === "/verify-email"
+  );
 }
 
 export const config = {
@@ -82,5 +93,14 @@ export const config = {
     "/checkout/:path*",
     "/deals/:path*",
     "/design-system/:path*",
+    "/pricing",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
+    {
+      source:
+        "/((?!_next/static|_next/image|_next/data|api/|ingest/|favicon.ico|.*\\..*).*)",
+      has: [{ type: "query", key: "utm_campaign" }],
+    },
   ],
 };

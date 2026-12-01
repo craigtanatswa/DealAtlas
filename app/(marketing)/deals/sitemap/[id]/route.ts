@@ -6,13 +6,18 @@ import {
 } from "@/lib/search/public";
 import { createSupabaseAnonymousClient } from "@/lib/supabase/anonymous";
 
+export const dynamicParams = true;
 export const revalidate = 86400;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 function xmlResponse(body: string): Response {
   return new Response(body, {
     headers: {
       "content-type": "application/xml; charset=utf-8",
-      "cache-control": "public, max-age=86400",
+      "cache-control": "public, s-maxage=86400, stale-while-revalidate=3600",
     },
   });
 }

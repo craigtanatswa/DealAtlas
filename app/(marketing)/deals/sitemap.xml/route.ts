@@ -16,7 +16,7 @@ export async function GET(): Promise<Response> {
   return new Response(dealsSitemapIndexXml(origin, pages), {
     headers: {
       "content-type": "application/xml; charset=utf-8",
-      "cache-control": "public, max-age=86400",
+      "cache-control": "public, s-maxage=86400, stale-while-revalidate=3600",
     },
   });
 }

@@ -22,6 +22,7 @@ import { createSupabaseAnonymousClient } from "@/lib/supabase/anonymous";
 
 // Only published guides are pre-rendered; any other slug, including drafts, is a 404.
 export const dynamicParams = false;
+export const revalidate = 86400;
 
 type PageProps = {
   params: Promise<{ slug: string }>;
