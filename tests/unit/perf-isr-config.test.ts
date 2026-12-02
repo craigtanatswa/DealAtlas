@@ -22,6 +22,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({
+  unstable_cache: (fn: (...args: unknown[]) => unknown) => fn,
+}));
 vi.mock("@/lib/billing/founding-public", () => ({
   readFoundingPublicCount: mocks.readFoundingPublicCount,
 }));
@@ -42,6 +45,7 @@ vi.mock("@/lib/supabase/anonymous", () => ({
   createSupabaseAnonymousClient: mocks.createSupabaseAnonymousClient,
 }));
 
+import * as CategoryPage from "@/app/(marketing)/categories/[slug]/page";
 import * as DealPage from "@/app/(marketing)/deals/[slug]/page";
 import * as HomePage from "@/app/(marketing)/page";
 
@@ -61,16 +65,22 @@ const FORBIDDEN_SOURCES = [
 ];
 
 describe("ISR page configuration", () => {
-  it("fails closed to static error rendering and revalidates every 300s", () => {
+  it("fails closed to static error rendering and revalidates every 86400s", () => {
     expect(HomePage.dynamic).toBe("error");
-    expect(HomePage.revalidate).toBe(300);
+    expect(HomePage.revalidate).toBe(86400);
     expect(DealPage.dynamic).toBe("error");
-    expect(DealPage.revalidate).toBe(300);
+    expect(DealPage.revalidate).toBe(86400);
   });
 
   it("builds no deal params and allows later slugs to be generated", async () => {
     expect(DealPage.dynamicParams).toBe(true);
     await expect(DealPage.generateStaticParams()).resolves.toEqual([]);
+  });
+
+  it("regenerates category landings after a public-preview revalidation", () => {
+    expect(CategoryPage.dynamic).toBe("error");
+    expect(CategoryPage.revalidate).toBe(86400);
+    expect(CategoryPage.dynamicParams).toBe(true);
   });
 
   it("keeps request-scoped auth, headers and search params out of public pages", () => {

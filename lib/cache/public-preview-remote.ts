@@ -27,7 +27,7 @@ export async function requestPublicPreviewRevalidation(
 
   if (!secret || !appUrl) {
     console.warn(
-      "[public-preview] revalidate not configured; cached pages expire within 300s",
+      "[public-preview] revalidate not configured; cached pages expire within 86400s",
       { slugs },
     );
     return { ok: false, reason: "not_configured" };
@@ -61,7 +61,7 @@ export async function requestPublicPreviewRevalidation(
 
   if (response.status === 404) {
     console.warn(
-      "[public-preview] revalidate endpoint returned 404 (REVALIDATE_SECRET not set on the app yet?); cached pages expire within 300s",
+      "[public-preview] revalidate endpoint returned 404 (REVALIDATE_SECRET not set on the app yet?); cached pages expire within 86400s",
       { slugs },
     );
     return { ok: false, reason: "not_found" };

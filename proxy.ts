@@ -54,11 +54,53 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     event.waitUntil(recordLandingCount(landingCount));
   }
 
-  return updateSession(request);
+  if (pathname.startsWith("/deals/")) {
+    return updateSession(request);
+  }
+  if (needsSession(pathname)) {
+    return updateSession(request);
+  }
+  return NextResponse.next();
+}
+
+export function needsSession(pathname: string): boolean {
+  return (
+    pathname === "/app" ||
+    pathname.startsWith("/app/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/checkout" ||
+    pathname.startsWith("/checkout/") ||
+    pathname === "/deals" ||
+    pathname.startsWith("/design-system") ||
+    pathname === "/pricing" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
+    pathname === "/verify-email"
+  );
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|ingest/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/app/:path*",
+    "/admin/:path*",
+    "/auth/:path*",
+    "/login",
+    "/signup",
+    "/checkout/:path*",
+    "/deals/:path*",
+    "/design-system/:path*",
+    "/pricing",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
+    {
+      source:
+        "/((?!_next/static|_next/image|_next/data|api/|ingest/|favicon.ico|.*\\..*).*)",
+      has: [{ type: "query", key: "utm_campaign" }],
+    },
   ],
 };

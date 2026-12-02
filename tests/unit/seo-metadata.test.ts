@@ -291,7 +291,7 @@ describe("sitemaps, robots and category architecture", () => {
       "generateStaticParams",
     );
     expect(read("app/(marketing)/categories/[slug]/page.tsx")).toContain(
-      "dynamicParams = false",
+      "dynamicParams = true",
     );
     expect(read("app/(marketing)/categories/[slug]/page.tsx")).toContain(
       "indexableCategoryLandings",

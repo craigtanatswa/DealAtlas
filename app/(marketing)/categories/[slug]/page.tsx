@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -8,6 +10,7 @@ import { Main } from "@/components/layout/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { getAppOrigin } from "@/lib/auth/urls";
+import { PUBLIC_PREVIEW_TAG } from "@/lib/cache/public-preview-remote";
 import { listPublicCardPreviews } from "@/lib/deals/public-card-previews";
 import {
   getCategoryLanding,
@@ -17,12 +20,37 @@ import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/seo/json-ld";
 import { marketingPageMetadata } from "@/lib/seo/metadata";
 import { createSupabaseAnonymousClient } from "@/lib/supabase/anonymous";
 
-export const dynamic = "force-dynamic";
-export const dynamicParams = false;
+export const dynamic = "error";
+export const revalidate = 86400;
+export const dynamicParams = true;
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
+
+type CategoryPreviewInput = Parameters<typeof listPublicCardPreviews>[1];
+
+function getCachedCategoryPreviews(
+  slug: string,
+  variant: "main" | "subsection",
+  input: CategoryPreviewInput,
+) {
+  return unstable_cache(
+    async () => {
+      try {
+        return await listPublicCardPreviews(createSupabaseAnonymousClient(), input);
+      } catch (error) {
+        if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
+        console.warn(
+          "Category previews unavailable at build; prerendering an empty list.",
+        );
+        return [];
+      }
+    },
+    ["category-landing-previews-v1", slug, variant],
+    { revalidate: 86400, tags: [PUBLIC_PREVIEW_TAG] },
+  )();
+}
 
 export function generateStaticParams() {
   return indexableCategoryLandings().map((landing) => ({ slug: landing.slug }));
@@ -52,14 +80,13 @@ export default async function CategoryLandingPage({ params }: PageProps) {
   }
 
   const origin = getAppOrigin();
-  const client = createSupabaseAnonymousClient();
   const [previews, subsectionPreviews] = await Promise.all([
-    listPublicCardPreviews(client, {
+    getCachedCategoryPreviews(landing.slug, "main", {
       category: landing.name,
       limit: 24,
     }),
     landing.subsection
-      ? listPublicCardPreviews(client, {
+      ? getCachedCategoryPreviews(landing.slug, "subsection", {
           category: landing.name,
           query: landing.subsection.query,
           statuses: ["OPEN", "CLOSING_SOON"],

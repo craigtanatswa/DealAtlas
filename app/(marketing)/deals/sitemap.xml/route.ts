@@ -1,7 +1,6 @@
 import { getAppOrigin } from "@/lib/auth/urls";
 import { dealsSitemapIndexXml } from "@/lib/seo/sitemap";
-import { countPublishedPreviewSitemapPages } from "@/lib/search/public";
-import { createSupabaseAnonymousClient } from "@/lib/supabase/anonymous";
+import { getCachedPublishedPreviewSitemapPages } from "@/lib/search/public-cached";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +8,7 @@ export async function GET(): Promise<Response> {
   const origin = getAppOrigin();
   let pages = 1;
   try {
-    pages = await countPublishedPreviewSitemapPages(createSupabaseAnonymousClient());
+    pages = await getCachedPublishedPreviewSitemapPages();
   } catch (error) {
     console.error("DealAtlas deals sitemap index unavailable", error);
   }

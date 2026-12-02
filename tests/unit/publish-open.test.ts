@@ -184,7 +184,7 @@ describe("publish jobs", () => {
     expect(stale.status).toBe("SUCCEEDED");
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(consoleWarn).toHaveBeenCalledWith(
-      "[public-preview] revalidate endpoint returned 404 (REVALIDATE_SECRET not set on the app yet?); cached pages expire within 300s",
+      "[public-preview] revalidate endpoint returned 404 (REVALIDATE_SECRET not set on the app yet?); cached pages expire within 86400s",
       { slugs: [] },
     );
   });
