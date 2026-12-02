@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath, revalidateTag } from "next/cache";
 
 import type { Database } from "@/lib/db/database.types";
+import { indexableCategoryLandings } from "@/lib/seo/category-landings";
 import { slugSchema } from "@/lib/validation";
 import {
   PUBLIC_PREVIEW_TAG,
@@ -49,6 +50,14 @@ export async function revalidatePublicPreview({
     if (previous) {
       revalidatePath(`/deals/${previous}`);
     }
+    for (const landing of indexableCategoryLandings()) {
+      revalidatePath(landing.path);
+    }
+    revalidatePath("/categories");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/robots.txt");
+    revalidatePath("/deals/sitemap.xml");
+    revalidatePath("/deals/sitemap/[id]", "page");
     // expire: 0 = immediate purge (a leak-fix re-sanitise must not serve stale).
     revalidateTag(PUBLIC_PREVIEW_TAG, { expire: 0 });
     for (const value of new Set([current, previous])) {

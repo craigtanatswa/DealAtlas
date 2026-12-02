@@ -22,7 +22,7 @@ import { createSupabaseAnonymousClient } from "@/lib/supabase/anonymous";
 
 export const dynamic = "error";
 export const revalidate = 86400;
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 type PageProps = {
   params: Promise<{ slug: string }>;

@@ -15,6 +15,7 @@ import {
   revalidatePublicPreview,
   requestPublicPreviewRevalidation,
 } from "@/lib/cache/public-preview";
+import { indexableCategoryLandings } from "@/lib/seo/category-landings";
 
 const SECRET = "r".repeat(32);
 const APP_URL = "https://dealatlas.test";
@@ -56,6 +57,28 @@ describe("revalidatePublicPreview", () => {
     expect(mocks.revalidateTag).not.toHaveBeenCalledWith(
       "public-preview:Not A Valid Slug",
       { expire: 0 },
+    );
+  });
+
+  it("purges category landings, the categories index, sitemaps and robots", async () => {
+    await revalidatePublicPreview({
+      slug: "valid-deal",
+      previousSlug: "old-deal",
+    });
+
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/deals/valid-deal");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/deals/old-deal");
+    for (const landing of indexableCategoryLandings()) {
+      expect(mocks.revalidatePath).toHaveBeenCalledWith(landing.path);
+    }
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/categories");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/sitemap.xml");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/robots.txt");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/deals/sitemap.xml");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(
+      "/deals/sitemap/[id]",
+      "page",
     );
   });
 });

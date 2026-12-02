@@ -22,6 +22,7 @@ vi.mock("@/lib/security/rate-limit", async (importOriginal) => {
 });
 
 import * as route from "@/app/api/internal/revalidate/route";
+import { indexableCategoryLandings } from "@/lib/seo/category-landings";
 
 const SECRET = "s".repeat(32);
 const originalSecret = process.env.REVALIDATE_SECRET;
@@ -130,6 +131,17 @@ describe("internal revalidate route", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
     expect(mocks.revalidatePath).toHaveBeenCalledWith(
       "/deals/valid-deal-abc123",
+    );
+    for (const landing of indexableCategoryLandings()) {
+      expect(mocks.revalidatePath).toHaveBeenCalledWith(landing.path);
+    }
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/categories");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/sitemap.xml");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/robots.txt");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/deals/sitemap.xml");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(
+      "/deals/sitemap/[id]",
+      "page",
     );
     expect(mocks.revalidateTag).toHaveBeenCalledWith(
       "public-preview",

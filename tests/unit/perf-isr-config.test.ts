@@ -22,6 +22,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({
+  unstable_cache: (fn: (...args: unknown[]) => unknown) => fn,
+}));
 vi.mock("@/lib/billing/founding-public", () => ({
   readFoundingPublicCount: mocks.readFoundingPublicCount,
 }));
@@ -42,6 +45,7 @@ vi.mock("@/lib/supabase/anonymous", () => ({
   createSupabaseAnonymousClient: mocks.createSupabaseAnonymousClient,
 }));
 
+import * as CategoryPage from "@/app/(marketing)/categories/[slug]/page";
 import * as DealPage from "@/app/(marketing)/deals/[slug]/page";
 import * as HomePage from "@/app/(marketing)/page";
 
@@ -71,6 +75,12 @@ describe("ISR page configuration", () => {
   it("builds no deal params and allows later slugs to be generated", async () => {
     expect(DealPage.dynamicParams).toBe(true);
     await expect(DealPage.generateStaticParams()).resolves.toEqual([]);
+  });
+
+  it("regenerates category landings after a public-preview revalidation", () => {
+    expect(CategoryPage.dynamic).toBe("error");
+    expect(CategoryPage.revalidate).toBe(86400);
+    expect(CategoryPage.dynamicParams).toBe(true);
   });
 
   it("keeps request-scoped auth, headers and search params out of public pages", () => {
