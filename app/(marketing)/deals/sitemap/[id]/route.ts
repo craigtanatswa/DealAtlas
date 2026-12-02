@@ -1,23 +1,17 @@
 import { getAppOrigin } from "@/lib/auth/urls";
 import { previewSitemapUrlsetXml } from "@/lib/seo/sitemap";
 import {
-  countPublishedPreviewSitemapPages,
-  listIndexablePreviewSitemapEntries,
-} from "@/lib/search/public";
-import { createSupabaseAnonymousClient } from "@/lib/supabase/anonymous";
+  getCachedIndexablePreviewSitemapEntries,
+  getCachedPublishedPreviewSitemapPages,
+} from "@/lib/search/public-cached";
 
-export const dynamicParams = true;
-export const revalidate = 86400;
-
-export async function generateStaticParams() {
-  return [];
-}
+export const dynamic = "force-dynamic";
 
 function xmlResponse(body: string): Response {
   return new Response(body, {
     headers: {
       "content-type": "application/xml; charset=utf-8",
-      "cache-control": "public, s-maxage=86400, stale-while-revalidate=3600",
+      "cache-control": "public, max-age=3600",
     },
   });
 }
@@ -37,10 +31,9 @@ export async function GET(
 
   const pageIndex = Number.parseInt(idText, 10);
   const origin = getAppOrigin();
-  const client = createSupabaseAnonymousClient();
   let pages = 1;
   try {
-    pages = await countPublishedPreviewSitemapPages(client);
+    pages = await getCachedPublishedPreviewSitemapPages();
   } catch (error) {
     console.error("DealAtlas preview sitemap page count unavailable", error);
   }
@@ -52,7 +45,7 @@ export async function GET(
   }
 
   try {
-    const entries = await listIndexablePreviewSitemapEntries(client, origin, pageIndex);
+    const entries = await getCachedIndexablePreviewSitemapEntries(origin, pageIndex);
     return xmlResponse(previewSitemapUrlsetXml(entries));
   } catch (error) {
     console.error("DealAtlas preview sitemap unavailable", error);
